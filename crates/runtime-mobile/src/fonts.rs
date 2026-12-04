@@ -36,10 +36,9 @@ use crate::{
       Map,
       base_apk,
    },
-   install::application,
    jvm::{
-      CLASS,
-      CLASS_LOADER,
+      app_class,
+      checked,
       Class,
       STRING,
       class,
@@ -226,53 +225,6 @@ unsafe fn make_typeface(env: *mut JNIEnv, path: &Path) -> Result<jobject, String
 
 /// # Safety
 ///
-/// env is the current thread's JNI environment inside a local frame.
-unsafe fn renderer_class(env: *mut JNIEnv, name: &str) -> Result<jclass, String> {
-   let name = CString::new(name).map_err(|err| err.to_string())?;
-   // SAFETY: forwarded from the caller. app and loader are checked local
-   // references.
-   unsafe {
-      let app = application(env)?;
-      let app_class = jni!(env, GetObjectClass, app);
-      let get_loader = method(
-         env,
-         app_class,
-         c"getClassLoader",
-         signature!(() -> CLASS_LOADER),
-      )?;
-      let loader = checked(
-         env,
-         jni!(env, CallObjectMethodA, app, get_loader, ptr::null()),
-         "Could not find Discord's class loader",
-      )?;
-      let loader_class = CLASS_LOADER.find(env)?;
-      let load = method(
-         env,
-         loader_class,
-         c"loadClass",
-         signature!((STRING) -> CLASS),
-      )?;
-      let name = checked(
-         env,
-         jni!(env, NewStringUTF, name.as_ptr()),
-         "Invalid font class name",
-      )?;
-      checked(
-         env,
-         jni!(
-            env,
-            CallObjectMethodA,
-            loader,
-            load,
-            [jvalue { l: name }].as_ptr()
-         ),
-         "Could not open Discord's font resolver",
-      )
-   }
-}
-
-/// # Safety
-///
 /// env is the current thread's JNI environment inside a local frame, and
 /// resolver is the metadata from the live APK.
 unsafe fn replace_ui_face(
@@ -282,7 +234,7 @@ unsafe fn replace_ui_face(
 ) -> Result<(), String> {
    // SAFETY: forwarded from the caller; all references and method IDs are checked.
    unsafe {
-      let class = renderer_class(env, &resolver.class)?;
+      let class = app_class(env, &resolver.class)?;
       check_keys(env, class, &resolver.lookup)?;
       let cache = static_object(env, class, &resolver.cache, "No typeface cache")?;
       let bytes_cache = static_object(env, class, &resolver.bytes_cache, "No font data cache")?;
@@ -452,16 +404,4 @@ unsafe fn field(
    };
    // SAFETY: forwarded from the caller.
    unsafe { checked(env, field, "Discord's font cache has changed") }
-}
-
-/// # Safety
-///
-/// env is the current thread's JNI environment, and result is from its last JNI
-/// call.
-unsafe fn checked<T>(env: *mut JNIEnv, result: *mut T, error: &str) -> Result<*mut T, String> {
-   // SAFETY: forwarded from the caller.
-   if unsafe { clear_exception(env) } || result.is_null() {
-      return Err(error.into());
-   }
-   Ok(result)
 }

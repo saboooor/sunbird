@@ -116,6 +116,7 @@ pub enum Tweak {
    /// Keeps the profile popout's role list drawn whole.
    ExpandProfileRoles,
    StayAfterForward,
+   BluetoothAudioFix,
    NoHaptics,
    SpotifyKeepPlayingInVoice,
    SpotifyKeepActivityWhenIdle,
@@ -146,6 +147,7 @@ impl FromStr for Tweak {
          "collapse-channels" => Self::CollapseChannels,
          "expand-profile-roles" => Self::ExpandProfileRoles,
          "stay-after-forward" => Self::StayAfterForward,
+         "bluetooth-audio-fix" => Self::BluetoothAudioFix,
          "no-haptics" => Self::NoHaptics,
          "spotify-keep-playing-in-voice" => Self::SpotifyKeepPlayingInVoice,
          "spotify-keep-activity-when-idle" => Self::SpotifyKeepActivityWhenIdle,

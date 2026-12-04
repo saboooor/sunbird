@@ -99,6 +99,7 @@ names! {
       ExpandProfileRoles = "expand-profile-roles",
       /// Forwarding to one destination keeps the current channel open.
       StayAfterForward = "stay-after-forward",
+      BluetoothAudioFix = "bluetooth-audio-fix",
       NoHaptics = "no-haptics",
       SpotifyKeepPlayingInVoice = "spotify-keep-playing-in-voice",
       SpotifyKeepActivityWhenIdle = "spotify-keep-activity-when-idle",

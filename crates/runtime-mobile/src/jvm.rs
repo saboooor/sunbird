@@ -7,6 +7,7 @@
 use std::{
    ffi::{
       CStr,
+      CString,
       c_char,
       c_int,
       c_void,
@@ -45,6 +46,7 @@ use jni_sys::{
    jmethodID,
    jsize,
    jstring,
+   jvalue,
 };
 
 pub struct Table(pub JNINativeInterface__1_6);
@@ -779,3 +781,62 @@ pub unsafe fn take_exception(env: *mut JNIEnv) -> Option<String> {
 pub(crate) use class;
 pub(crate) use jni;
 pub(crate) use signature;
+
+/// # Safety
+///
+/// env is the current thread's JNI environment inside a local frame.
+pub unsafe fn app_class(env: *mut JNIEnv, name: &str) -> Result<jclass, String> {
+   let name = CString::new(name).map_err(|err| err.to_string())?;
+   // SAFETY: forwarded from the caller. app and loader are checked local
+   // references.
+   unsafe {
+      let app = crate::install::application(env)?;
+      let app_class = jni!(env, GetObjectClass, app);
+      let get_loader = method(
+         env,
+         app_class,
+         c"getClassLoader",
+         signature!(() -> CLASS_LOADER),
+      )?;
+      let loader = checked(
+         env,
+         jni!(env, CallObjectMethodA, app, get_loader, ptr::null()),
+         "Could not find Discord's class loader",
+      )?;
+      let loader_class = CLASS_LOADER.find(env)?;
+      let load = method(
+         env,
+         loader_class,
+         c"loadClass",
+         signature!((STRING) -> CLASS),
+      )?;
+      let name = checked(
+         env,
+         jni!(env, NewStringUTF, name.as_ptr()),
+         "Invalid class name",
+      )?;
+      checked(
+         env,
+         jni!(
+            env,
+            CallObjectMethodA,
+            loader,
+            load,
+            [jvalue { l: name }].as_ptr()
+         ),
+         "Could not load Discord class",
+      )
+   }
+}
+
+/// # Safety
+///
+/// env is the current thread's JNI environment, and result is from its last JNI
+/// call.
+pub unsafe fn checked<T>(env: *mut JNIEnv, result: *mut T, error: &str) -> Result<*mut T, String> {
+   // SAFETY: forwarded from the caller.
+   if unsafe { clear_exception(env) } || result.is_null() {
+      return Err(error.into());
+   }
+   Ok(result)
+}

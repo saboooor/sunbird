@@ -59,6 +59,7 @@ The bundled plugins live in [`plugins/`](plugins/). CI bundles them with esbuild
 
 | Plugin | What it does |
 |---|---|
+| [`bluetooth-audio-fix`](plugins/bluetooth-audio-fix) | Suppresses communication-mode requests during calls on Android builds 356207 and 358202. Enable before joining a call. |
 | [`clear-urls`](plugins/clear-urls) | Removes tracking parameters from links you send and receive |
 | [`dearrow`](plugins/dearrow) | Replaces YouTube titles and thumbnails in embeds using DeArrow |
 | [`fakenitro`](plugins/fakenitro) | Sends custom and animated emojis as links, and renders fake emojis, stickers, and GIFs as real ones |

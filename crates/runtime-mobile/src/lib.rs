@@ -4,6 +4,7 @@
 
 #![cfg(any(target_os = "android", target_os = "ios"))]
 
+#[cfg(target_os = "android")] mod bluetooth_audio;
 mod bridge;
 mod debug;
 mod discord;
@@ -289,9 +290,11 @@ impl Platform for Mobile {
       match tweak {
          Tweak::NoHaptics => Ok(Holding::Tweak(bridge::disable_haptics(plugin.to_owned()))),
          #[cfg(target_os = "android")]
+         Tweak::BluetoothAudioFix => bluetooth_audio::take().map(Holding::Tweak),
+         #[cfg(target_os = "android")]
          Tweak::FavoriteMedia => favorite_media::take().map(Holding::Tweak),
          #[cfg(not(target_os = "android"))]
-         Tweak::FavoriteMedia => Err(UiRefusal::NotOnThisPlatform),
+         Tweak::BluetoothAudioFix | Tweak::FavoriteMedia => Err(UiRefusal::NotOnThisPlatform),
          Tweak::HideFriendRequestCount
          | Tweak::HideMessageRequestCount
          | Tweak::KeepDmCalls
@@ -314,6 +317,8 @@ impl Platform for Mobile {
 
    fn let_go(&self, holding: Holding) {
       match holding {
+         #[cfg(target_os = "android")]
+         Holding::Tweak(id) if bluetooth_audio::release(id) => {},
          #[cfg(target_os = "android")]
          Holding::Tweak(id) if favorite_media::release(id) => {},
          Holding::Tweak(id) => bridge::enable_haptics(id),

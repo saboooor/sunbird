@@ -898,7 +898,7 @@ impl Platform for Desktop {
             Hold::QuickReactions(count)
          },
          Tweak::QuickReactions(_) => return Err(UiRefusal::Failed),
-         Tweak::NoHaptics | Tweak::WheelLineHeight => return Err(UiRefusal::NotOnThisPlatform),
+         Tweak::BluetoothAudioFix | Tweak::NoHaptics | Tweak::WheelLineHeight => return Err(UiRefusal::NotOnThisPlatform),
       };
       holds::take(plugin, hold)
          .map(Holding::Tweak)

@@ -2,6 +2,7 @@
 members  = [
   "always-expand-roles",
   "anonymise-file-names",
+  "bluetooth-audio-fix",
   "blur-nsfw",
   "call-timer",
   "clear-urls",

@@ -320,7 +320,7 @@ pub fn running() -> Option<String> {
 }
 
 /// What the running APK's manifest says.
-fn installed() -> Result<Info, String> {
+pub(crate) fn installed() -> Result<Info, String> {
    let base = crate::host::base_apk().map_err(|err| err.to_string())?;
    let map = crate::host::Map::open(&base).map_err(|err| format!("{base}: {err}"))?;
    patcher::manifest_info(map.bytes()).map_err(|err| err.to_string())
